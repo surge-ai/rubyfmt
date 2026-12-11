@@ -701,6 +701,7 @@ dependencies = [
  "ctrlc",
  "ignore",
  "libtest-mimic",
+ "rayon",
  "rubyfmt",
  "similar",
  "tempfile",
