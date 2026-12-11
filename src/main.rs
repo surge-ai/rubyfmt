@@ -51,6 +51,10 @@ struct CommandlineOpts {
     #[clap(long, name = "trailing-commas")]
     trailing_commas: bool,
 
+    /// Put spaces inside single-line hash braces, e.g. `{ a: 1 }`.
+    #[clap(long, name = "spaced-hash-braces")]
+    spaced_hash_braces: bool,
+
     /// Only format ruby files containing the magic `# rubyfmt: true` header
     #[clap(long, name = "header-opt-in")]
     header_opt_in: bool,
@@ -159,6 +163,7 @@ fn rubyfmt_string(
         header_opt_in,
         header_opt_out,
         trailing_commas,
+        spaced_hash_braces,
         ..
     }: &CommandlineOpts,
     buffer: &[u8],
@@ -185,7 +190,10 @@ fn rubyfmt_string(
         }
     }
 
-    let options = rubyfmt::FormatOptions { trailing_commas };
+    let options = rubyfmt::FormatOptions {
+        trailing_commas,
+        spaced_hash_braces,
+    };
     rubyfmt::format_buffer_with_options(buffer, options).map(Some)
 }
 

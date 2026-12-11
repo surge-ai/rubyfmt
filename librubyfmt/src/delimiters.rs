@@ -9,6 +9,7 @@ enum DelimiterKind {
     Array,
     When,
     Hash,
+    SpacedHash,
     BraceBlock,
     BinaryOp,
     Parens,
@@ -52,6 +53,14 @@ impl BreakableDelims {
         Self::new(DelimiterKind::Hash)
     }
 
+    /// The same delimiters, with spaces inside the braces on a single line.
+    pub fn with_spaced_hash(self) -> Self {
+        match self.kind {
+            DelimiterKind::Hash => Self::new(DelimiterKind::SpacedHash),
+            _ => self,
+        }
+    }
+
     pub fn for_brace_block() -> Self {
         Self::new(DelimiterKind::BraceBlock)
     }
@@ -73,6 +82,7 @@ impl BreakableDelims {
             DelimiterKind::Array => (b"[", b"]"),
             DelimiterKind::When => (b" ", b""),
             DelimiterKind::Hash => (b"{", b"}"),
+            DelimiterKind::SpacedHash => (b"{ ", b" }"),
             DelimiterKind::BraceBlock => (b"{", b" }"),
             DelimiterKind::BinaryOp => (b"", b""),
             DelimiterKind::Parens => (b"(", b")"),
@@ -87,7 +97,7 @@ impl BreakableDelims {
             DelimiterKind::BlockParams => (b" |", b"|"),
             DelimiterKind::Array => (b"[", b"]"),
             DelimiterKind::When => (b"", b""),
-            DelimiterKind::Hash => (b"{", b"}"),
+            DelimiterKind::Hash | DelimiterKind::SpacedHash => (b"{", b"}"),
             DelimiterKind::BraceBlock => (b"{", b"}"),
             DelimiterKind::BinaryOp => (b"", b""),
             DelimiterKind::Parens => (b"(", b")"),
