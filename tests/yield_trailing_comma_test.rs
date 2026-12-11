@@ -39,6 +39,29 @@ fn test_yield_without_trailing_comma_is_unchanged() {
 }
 
 #[test]
+fn test_explicit_ruby_version_4_0_formats_yield_trailing_comma() {
+    Command::cargo_bin("rubyfmt-main")
+        .unwrap()
+        .args(["--ruby-version", "4.0"])
+        .write_stdin("def r\n  yield(1,)\nend\n")
+        .assert()
+        .stdout("def r\n  yield(1)\nend\n")
+        .success();
+}
+
+#[test]
+fn test_unsupported_ruby_version_is_rejected() {
+    Command::cargo_bin("rubyfmt-main")
+        .unwrap()
+        .args(["--ruby-version", "4.1"])
+        .write_stdin("a 1\n")
+        .assert()
+        .stdout("")
+        .code(2)
+        .failure();
+}
+
+#[test]
 fn test_other_syntax_errors_still_fail_alongside_yield_commas() {
     format_stdin("def r\n  yield(1,)\n  x = 1 +\nend\n")
         .stdout("")

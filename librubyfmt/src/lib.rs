@@ -59,12 +59,43 @@ pub enum FormatError {
     DiffDetected = 5,
 }
 
-pub fn format_buffer(buf: &[u8]) -> Result<Vec<u8>, RichFormatError> {
+/// The Ruby language version that formatted input must be valid for.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RubyVersion {
+    #[default]
+    V4_0,
+    // TODO(ruby 4.1): add a `V4_1` variant once 4.1 is released or we pin its preview. Ruby 4.1
+    // rejects a trailing comma in `yield` arguments, so `accepts_yield_trailing_comma` must return
+    // false for it.
+}
+
+impl RubyVersion {
+    fn accepts_yield_trailing_comma(self) -> bool {
+        match self {
+            Self::V4_0 => true,
+        }
+    }
+}
+
+impl std::str::FromStr for RubyVersion {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "4.0" => Ok(Self::V4_0),
+            _ => Err(format!("unsupported Ruby version `{s}` (supported: 4.0)")),
+        }
+    }
+}
+
+pub fn format_buffer(buf: &[u8], ruby_version: RubyVersion) -> Result<Vec<u8>, RichFormatError> {
     match format_source(buf, buf) {
-        Err(RichFormatError::SyntaxError) => match blank_yield_trailing_commas(buf) {
-            Some(source) => format_source(buf, &source),
-            None => Err(RichFormatError::SyntaxError),
-        },
+        Err(RichFormatError::SyntaxError) if ruby_version.accepts_yield_trailing_comma() => {
+            match blank_yield_trailing_commas(buf) {
+                Some(source) => format_source(buf, &source),
+                None => Err(RichFormatError::SyntaxError),
+            }
+        }
         result => result,
     }
 }
