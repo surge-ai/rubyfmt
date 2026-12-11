@@ -59,7 +59,21 @@ pub enum FormatError {
     DiffDetected = 5,
 }
 
+/// Style options. The defaults produce upstream rubyfmt output.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct FormatOptions {
+    /// Put a trailing comma after the last element of a multi-line list.
+    pub trailing_commas: bool,
+}
+
 pub fn format_buffer(buf: &[u8]) -> Result<Vec<u8>, RichFormatError> {
+    format_buffer_with_options(buf, FormatOptions::default())
+}
+
+pub fn format_buffer_with_options(
+    buf: &[u8],
+    options: FormatOptions,
+) -> Result<Vec<u8>, RichFormatError> {
     let out_data = Vec::with_capacity(buf.len());
     let mut output = Cursor::new(out_data);
 
@@ -69,11 +83,11 @@ pub fn format_buffer(buf: &[u8]) -> Result<Vec<u8>, RichFormatError> {
             .expect("writing to a vec should never fail");
     }
 
-    let options = ruby_prism::Options::default()
+    let prism_options = ruby_prism::Options::default()
         // `partial_script` means Prism does not check jumps (next/break/etc.) for validity
         .partial_script(true)
         .build();
-    let parse_result = ruby_prism::parse_with_options(buf, &options);
+    let parse_result = ruby_prism::parse_with_options(buf, &prism_options);
     if parse_result.errors().next().is_some() {
         return Err(RichFormatError::SyntaxError);
     }
@@ -86,6 +100,7 @@ pub fn format_buffer(buf: &[u8]) -> Result<Vec<u8>, RichFormatError> {
         buf,
         parse_result.line_offsets(),
         end_data,
+        options,
     )?;
 
     output.flush().expect("flushing to a vec should never fail");
@@ -99,12 +114,12 @@ pub fn toplevel_format_program_with_prism<W: Write>(
     source: &[u8],
     line_offsets: &[SourceOffset],
     data: Option<ruby_prism::Location>,
+    options: FormatOptions,
 ) -> Result<(), RichFormatError> {
-    let mut ps = ParserState::new(FileComments::from_prism_comments(
-        comments,
-        source,
-        line_offsets,
-    ));
+    let mut ps = ParserState::new(
+        FileComments::from_prism_comments(comments, source, line_offsets),
+        options,
+    );
     ps.flush_start_of_file_comments();
 
     format_prism::format_program(&mut ps, tree.as_program_node().unwrap(), data);
