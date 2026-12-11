@@ -63,6 +63,11 @@ struct CommandlineOpts {
     #[clap(short, long, name = "in-place")]
     in_place: bool,
 
+    /// Ruby version the input must be valid for. Syntax that differs between Ruby versions
+    /// is handled per version. Only 4.0 is supported for now.
+    #[clap(long, name = "ruby-version", default_value = "4.0")]
+    ruby_version: rubyfmt::RubyVersion,
+
     /// When reading from stdin, treat the input as if it were at this path.
     /// This allows .rubyfmtignore and .gitignore patterns to be applied to stdin input.
     #[clap(long, name = "stdin-filepath", conflicts_with_all = ["include-paths", "in-place"])]
@@ -154,6 +159,7 @@ fn rubyfmt_string(
     &CommandlineOpts {
         header_opt_in,
         header_opt_out,
+        ruby_version,
         ..
     }: &CommandlineOpts,
     buffer: &[u8],
@@ -180,7 +186,7 @@ fn rubyfmt_string(
         }
     }
 
-    rubyfmt::format_buffer(buffer).map(Some)
+    rubyfmt::format_buffer(buffer, ruby_version).map(Some)
 }
 
 /******************************************************/

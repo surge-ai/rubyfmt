@@ -3,7 +3,7 @@ use std::fs;
 use std::path::Path;
 
 fn format_with_prism(source: &[u8]) {
-    rubyfmt::format_buffer(source).expect("formatting failed");
+    rubyfmt::format_buffer(source, rubyfmt::RubyVersion::default()).expect("formatting failed");
 }
 
 fn collect_fixtures(dir: &Path) -> Vec<(String, Vec<u8>)> {
