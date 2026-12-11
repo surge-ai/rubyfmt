@@ -60,6 +60,24 @@ pub enum FormatError {
 }
 
 pub fn format_buffer(buf: &[u8]) -> Result<Vec<u8>, RichFormatError> {
+    match format_source(buf, buf) {
+        Err(RichFormatError::SyntaxError) => match blank_yield_trailing_commas(buf) {
+            Some(source) => format_source(buf, &source),
+            None => Err(RichFormatError::SyntaxError),
+        },
+        result => result,
+    }
+}
+
+fn prism_options() -> ruby_prism::ParseOptions {
+    ruby_prism::Options::default()
+        // `partial_script` means Prism does not check jumps (next/break/etc.) for validity
+        .partial_script(true)
+        .build()
+}
+
+/// Parses and formats `source`, keeping any BOM from `buf` at the start of the output.
+fn format_source(buf: &[u8], source: &[u8]) -> Result<Vec<u8>, RichFormatError> {
     let out_data = Vec::with_capacity(buf.len());
     let mut output = Cursor::new(out_data);
 
@@ -69,11 +87,8 @@ pub fn format_buffer(buf: &[u8]) -> Result<Vec<u8>, RichFormatError> {
             .expect("writing to a vec should never fail");
     }
 
-    let options = ruby_prism::Options::default()
-        // `partial_script` means Prism does not check jumps (next/break/etc.) for validity
-        .partial_script(true)
-        .build();
-    let parse_result = ruby_prism::parse_with_options(buf, &options);
+    let options = prism_options();
+    let parse_result = ruby_prism::parse_with_options(source, &options);
     if parse_result.errors().next().is_some() {
         return Err(RichFormatError::SyntaxError);
     }
@@ -83,13 +98,70 @@ pub fn format_buffer(buf: &[u8]) -> Result<Vec<u8>, RichFormatError> {
         &mut output,
         parse_result.node(),
         parse_result.comments(),
-        buf,
+        source,
         parse_result.line_offsets(),
         end_data,
     )?;
 
     output.flush().expect("flushing to a vec should never fail");
     Ok(output.into_inner())
+}
+
+const YIELD_TRAILING_COMMA_ERROR: &[u8] = b"unexpected ')'; expected an argument";
+
+/// Prism rejects a trailing comma in a `yield` argument list (`yield(1,)`), even though
+/// Ruby 4.0 accepts it. The comma does not change the meaning of the call, so this blanks
+/// out each such comma with a space (same length, so every offset stays valid) and
+/// reparses until the source is clean. Returns `None` when the source has a syntax error
+/// that is not this one.
+fn blank_yield_trailing_commas(buf: &[u8]) -> Option<Vec<u8>> {
+    let mut source = buf.to_vec();
+    let mut blanked_any = false;
+    loop {
+        let errors: Vec<(bool, usize)> = {
+            let options = prism_options();
+            let parse_result = ruby_prism::parse_with_options(&source, &options);
+            parse_result
+                .errors()
+                .map(|e| {
+                    (
+                        e.message() == YIELD_TRAILING_COMMA_ERROR,
+                        e.location().start() as usize,
+                    )
+                })
+                .collect()
+        };
+        if errors.is_empty() {
+            return blanked_any.then_some(source);
+        }
+        if !errors.iter().all(|(known, _)| *known) {
+            return None;
+        }
+        let mut blanked_this_round = false;
+        for (_, error_offset) in errors {
+            if let Some(comma) = trailing_comma_at(&source, error_offset) {
+                source[comma] = b' ';
+                blanked_this_round = true;
+            }
+        }
+        if !blanked_this_round {
+            return None;
+        }
+        blanked_any = true;
+    }
+}
+
+/// The index of the comma for a `yield` error reported at `offset`. Prism reports it either
+/// at the comma itself or at the `)` after it, so check the offset, then the closest
+/// non-whitespace byte before it.
+fn trailing_comma_at(source: &[u8], offset: usize) -> Option<usize> {
+    if source.get(offset) == Some(&b',') {
+        return Some(offset);
+    }
+    source[..offset]
+        .iter()
+        .rposition(|b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
+        .filter(|&i| source[i] == b',')
 }
 
 pub fn toplevel_format_program_with_prism<W: Write>(
