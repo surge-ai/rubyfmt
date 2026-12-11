@@ -1,9 +1,8 @@
 name: Preview Release
+# Manual only in this fork: automatic prerelease tagging on every trunk push would
+# publish releases without review. Tagged releases are handled by release.yaml.
 on:
-  push:
-    # Run only on trunk pushes that aren't a new tag release
-    branches: [trunk]
-    tags-ignore: "*"
+  workflow_dispatch:
 
 jobs:
   bump-tag:
