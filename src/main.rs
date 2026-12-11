@@ -55,6 +55,10 @@ struct CommandlineOpts {
     #[clap(long, name = "spaced-hash-braces")]
     spaced_hash_braces: bool,
 
+    /// Omit the space before stabby lambda parameters, e.g. `->(x) { x }`.
+    #[clap(long, name = "compact-lambda-params")]
+    compact_lambda_params: bool,
+
     /// Only format ruby files containing the magic `# rubyfmt: true` header
     #[clap(long, name = "header-opt-in")]
     header_opt_in: bool,
@@ -164,6 +168,7 @@ fn rubyfmt_string(
         header_opt_out,
         trailing_commas,
         spaced_hash_braces,
+        compact_lambda_params,
         ..
     }: &CommandlineOpts,
     buffer: &[u8],
@@ -193,6 +198,7 @@ fn rubyfmt_string(
     let options = rubyfmt::FormatOptions {
         trailing_commas,
         spaced_hash_braces,
+        compact_lambda_params,
     };
     rubyfmt::format_buffer_with_options(buffer, options).map(Some)
 }

@@ -66,6 +66,8 @@ pub struct FormatOptions {
     pub trailing_commas: bool,
     /// Put spaces inside single-line hash braces: `{ a: 1 }`.
     pub spaced_hash_braces: bool,
+    /// Omit the space before stabby lambda parameters: `->(x) { x }`.
+    pub compact_lambda_params: bool,
 }
 
 pub fn format_buffer(buf: &[u8]) -> Result<Vec<u8>, RichFormatError> {

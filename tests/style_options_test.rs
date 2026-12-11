@@ -156,3 +156,21 @@ fn spaced_hash_braces_are_off_by_default() {
         "e = {a: 1}\nf = {}\ncase h\nin {name: n}\n  1\nend\n"
     );
 }
+
+const LAMBDA_INPUT: &str = "l = -> (x) { x }\nm = ->(y) do\n  y\nend\n";
+
+#[test]
+fn compact_lambda_params_are_compact_with_the_flag() {
+    assert_eq!(
+        format_stdin(&["--compact-lambda-params"], LAMBDA_INPUT),
+        "l = ->(x) { x }\nm = ->(y) do\n  y\nend\n"
+    );
+}
+
+#[test]
+fn compact_lambda_params_are_off_by_default() {
+    assert_eq!(
+        format_stdin(&[], LAMBDA_INPUT),
+        "l = -> (x) { x }\nm = -> (y) do\n  y\nend\n"
+    );
+}

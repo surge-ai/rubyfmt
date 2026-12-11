@@ -4457,7 +4457,7 @@ fn format_lambda_node<'src>(ps: &mut ParserState<'src>, lambda_node: prism::Lamb
             {
                 if block_parameters.parameters().is_some() || !block_parameters.locals().is_empty()
                 {
-                    ps.emit_space();
+                    ps.emit_lambda_params_space();
                     ps.breakable_of(BreakableDelims::for_method_call(), |ps| {
                         format_block_parameters_names(
                             ps,
