@@ -4,7 +4,7 @@ b.(1, 2, 3)
 b.("", :thing)
 b.(
   "",
-  :thing
+  :thing,
 )
 callable
   .("a super long string as the first argument", :an_exceptionally_long_symbol_argument)

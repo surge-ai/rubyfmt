@@ -577,6 +577,11 @@ impl<'src> ParserState<'src> {
         self.spaces_after_last_newline = self.current_spaces();
     }
 
+    /// A comma that is written only when the enclosing list is multi-line.
+    pub(crate) fn emit_soft_trailing_comma(&mut self) {
+        self.push_abstract_token(AbstractLineToken::SoftTrailingComma);
+    }
+
     pub(crate) fn emit_soft_indent(&mut self) {
         self.push_abstract_token(AbstractLineToken::SoftIndent {
             depth: self.current_spaces(),

@@ -25,9 +25,9 @@ end
 
 # Nested patterns
 case data
-in {users: [{name: n, age: a}, *rest]}
+in { users: [{ name: n, age: a }, *rest] }
   puts("first user: #{n}")
-in [1, [2, 3], {key: v}]
+in [1, [2, 3], { key: v }]
   puts(v)
 end
 

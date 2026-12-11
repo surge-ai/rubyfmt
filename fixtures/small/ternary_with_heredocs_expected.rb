@@ -1,5 +1,5 @@
 puts(
-  true ? <<EOS : <<EOS
+  true ? <<EOS : <<EOS,
   foo
 EOS
   bar

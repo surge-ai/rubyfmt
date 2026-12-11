@@ -8,5 +8,5 @@ end
     bar
     # TODO: add baz here
     # Oh and maybe quux if you have time
-  }
+  },
 }

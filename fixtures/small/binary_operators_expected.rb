@@ -59,10 +59,10 @@ MyClass.calculate_stuff / 2
 MyClass
   .calculate_stuff /
   2
-{1 => "", 2 => ""}.keys.sum / 5
+{ 1 => "", 2 => "" }.keys.sum / 5
 {
   1 => "",
-  2 => ""
+  2 => "",
 }.keys.sum /
   5
 
@@ -71,5 +71,5 @@ Foo.new(
     .calculate_stuff
     .map { _1.do_things! }
     .sum +
-    1000.to_f
+    1000.to_f,
 )

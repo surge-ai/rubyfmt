@@ -44,7 +44,9 @@ pub fn format_node<'src>(ps: &mut ParserState<'src>, node: prism::Node<'src>) {
             format_alternation_pattern_node(ps, node.as_alternation_pattern_node().unwrap())
         }
         Node::AndNode { .. } => format_and_node(ps, node.as_and_node().unwrap()),
-        Node::ArgumentsNode { .. } => format_arguments_node(ps, node.as_arguments_node().unwrap()),
+        Node::ArgumentsNode { .. } => {
+            format_arguments_node(ps, node.as_arguments_node().unwrap(), false)
+        }
         Node::ArrayNode { .. } => format_array_node(ps, node.as_array_node().unwrap()),
         Node::ArrayPatternNode { .. } => {
             format_array_pattern_node(ps, node.as_array_pattern_node().unwrap())
@@ -281,7 +283,7 @@ pub fn format_node<'src>(ps: &mut ParserState<'src>, node: prism::Node<'src>) {
         }
         Node::ItParametersNode { .. } => format_it_parameters_node(),
         Node::KeywordHashNode { .. } => {
-            format_keyword_hash_node(ps, node.as_keyword_hash_node().unwrap())
+            format_keyword_hash_node(ps, node.as_keyword_hash_node().unwrap(), false)
         }
         Node::KeywordRestParameterNode { .. } => {
             format_keyword_rest_parameter_node(ps, node.as_keyword_rest_parameter_node().unwrap())
@@ -558,7 +560,7 @@ fn format_break_node<'src>(ps: &mut ParserState<'src>, break_node: prism::BreakN
             let end_offset = arguments.last().unwrap().location().end();
 
             ps.emit_space();
-            format_list_like_thing(ps, arguments, end_offset, true);
+            format_list_like_thing(ps, arguments, end_offset, true, false);
         });
     }
 }
@@ -1270,7 +1272,7 @@ fn format_find_pattern_node<'src>(
                     ps.emit_soft_newline();
                     ps.emit_soft_indent();
                 }
-                format_list_like_thing(ps, requireds, requireds_end_offset, false);
+                format_list_like_thing(ps, requireds, requireds_end_offset, false, false);
 
                 ps.emit_comma();
                 ps.emit_soft_newline();
@@ -1600,7 +1602,7 @@ fn format_parameters_node<'src>(ps: &mut ParserState<'src>, params: prism::Param
             return;
         }
         let end_offset = requireds.last().unwrap().location().end();
-        format_list_like_thing(ps, requireds, end_offset, false);
+        format_list_like_thing(ps, requireds, end_offset, false, false);
     }
     fn fmt_optionals<'a>(ps: &mut ParserState<'a>, params: prism::ParametersNode<'a>) {
         let optionals = params.optionals();
@@ -1608,7 +1610,7 @@ fn format_parameters_node<'src>(ps: &mut ParserState<'src>, params: prism::Param
             return;
         }
         let end_offset = optionals.last().unwrap().location().end();
-        format_list_like_thing(ps, optionals, end_offset, false);
+        format_list_like_thing(ps, optionals, end_offset, false, false);
     }
     fn fmt_rest<'a>(ps: &mut ParserState<'a>, params: prism::ParametersNode<'a>) {
         let rest = params.rest();
@@ -1622,7 +1624,7 @@ fn format_parameters_node<'src>(ps: &mut ParserState<'src>, params: prism::Param
             return;
         }
         let end_offset = posts.last().unwrap().location().end();
-        format_list_like_thing(ps, posts, end_offset, false);
+        format_list_like_thing(ps, posts, end_offset, false, false);
     }
     fn fmt_keywords<'a>(ps: &mut ParserState<'a>, params: prism::ParametersNode<'a>) {
         let keywords = params.keywords();
@@ -1630,7 +1632,7 @@ fn format_parameters_node<'src>(ps: &mut ParserState<'src>, params: prism::Param
             return;
         }
         let end_offset = keywords.last().unwrap().location().end();
-        format_list_like_thing(ps, keywords, end_offset, false);
+        format_list_like_thing(ps, keywords, end_offset, false, false);
     }
     fn fmt_keyword_rest<'a>(ps: &mut ParserState<'a>, params: prism::ParametersNode<'a>) {
         let keyword_rest = params.keyword_rest();
@@ -1952,18 +1954,22 @@ fn format_call_node<'src>(
                 // Check if we can unwrap a single parenthesized argument when we're adding
                 // method call parens. This handles cases like `a (1)` -> `a(1)` where the
                 // parens around `1` were just for argument grouping, not expression grouping.
-                let maybe_unwrapped_single_arg = if should_use_parens
-                    && arguments.arguments().len() == 1
-                    && call_node
-                        .block()
-                        .and_then(|b| b.as_block_argument_node())
-                        .is_none()
-                {
-                    let first_arg = arguments.arguments().first().unwrap();
-                    unwrap_single_arg_paren(&first_arg)
-                } else {
-                    None
-                };
+                // A `&blk` argument is written after the list, so the list can't end in a comma.
+                // Every multi-line form of this breakable is bracketed (`(`/`[`), so a trailing
+                // comma is valid even for calls written without parens.
+                let has_block_argument = call_node
+                    .block()
+                    .is_some_and(|b| b.as_block_argument_node().is_some());
+                let trailing_comma = !has_block_argument;
+
+                let maybe_unwrapped_single_arg =
+                    if should_use_parens && arguments.arguments().len() == 1 && !has_block_argument
+                    {
+                        let first_arg = arguments.arguments().first().unwrap();
+                        unwrap_single_arg_paren(&first_arg)
+                    } else {
+                        None
+                    };
 
                 let maybe_closing_line = call_node
                     .closing_loc()
@@ -1977,9 +1983,12 @@ fn format_call_node<'src>(
                             ps.emit_collapsing_newline();
                             ps.emit_soft_indent();
                             format_node(ps, unwrapped_arg);
+                            if trailing_comma {
+                                ps.emit_soft_trailing_comma();
+                            }
                             ps.shift_comments();
                         } else {
-                            format_arguments_node(ps, arguments);
+                            format_arguments_node(ps, arguments, trailing_comma);
                         }
 
                         // Somewhat confusingly, the block argument node (&blk) is
@@ -2984,7 +2993,7 @@ fn format_block_parameters_names<'src>(
     if has_locals {
         ps.emit_ident(b";");
         ps.with_start_of_line(false, |ps| {
-            format_list_like_thing(ps, locals, end_offset, true);
+            format_list_like_thing(ps, locals, end_offset, true, false);
         });
     }
     ps.wind_dumping_comments_until_offset(end_offset);
@@ -3052,6 +3061,7 @@ fn format_array_node<'src>(ps: &mut ParserState<'src>, array_node: prism::ArrayN
                     array_node.elements(),
                     array_node.location().end(),
                     true,
+                    false,
                 );
             } else {
                 ps.breakable_of(BreakableDelims::for_array(), |ps| {
@@ -3060,6 +3070,7 @@ fn format_array_node<'src>(ps: &mut ParserState<'src>, array_node: prism::ArrayN
                         array_node.elements(),
                         array_node.location().end(),
                         false,
+                        true,
                     );
                     ps.wind_dumping_comments_until_offset(array_node.location().end());
                 });
@@ -3428,6 +3439,7 @@ fn format_rest_parameter_node<'src>(
 fn format_arguments_node<'src>(
     ps: &mut ParserState<'src>,
     arguments_node: prism::ArgumentsNode<'src>,
+    trailing_comma: bool,
 ) {
     ps.with_start_of_line(false, |ps| {
         format_list_like_thing(
@@ -3435,6 +3447,7 @@ fn format_arguments_node<'src>(
             arguments_node.arguments(),
             arguments_node.location().end(),
             false,
+            trailing_comma,
         );
     });
 }
@@ -3442,6 +3455,7 @@ fn format_arguments_node<'src>(
 fn format_keyword_hash_node<'src>(
     ps: &mut ParserState<'src>,
     keyword_hash_node: prism::KeywordHashNode<'src>,
+    trailing_comma: bool,
 ) {
     let all_symbol_keys = keyword_hash_node
         .elements()
@@ -3462,6 +3476,7 @@ fn format_keyword_hash_node<'src>(
                 keyword_hash_node.elements(),
                 keyword_hash_node.location().end(),
                 false,
+                trailing_comma,
             );
         });
     });
@@ -3663,7 +3678,10 @@ fn format_super_node<'src>(ps: &mut ParserState<'src>, super_node: prism::SuperN
     ps.with_start_of_line(false, |ps| {
         ps.breakable_of(BreakableDelims::for_method_call(), |ps| {
             if let Some(arguments) = super_node.arguments() {
-                format_arguments_node(ps, arguments);
+                let has_block_argument = super_node
+                    .block()
+                    .is_some_and(|b| b.as_block_argument_node().is_some());
+                format_arguments_node(ps, arguments, !has_block_argument);
             }
             if let Some(block) = super_node.block()
                 && let Some(block_arg) = block.as_block_argument_node()
@@ -3792,6 +3810,7 @@ fn format_hash_node<'src>(ps: &mut ParserState<'src>, hash_node: prism::HashNode
                         hash_node.elements(),
                         hash_node.closing_loc().end(),
                         false,
+                        true,
                     );
                     ps.wind_dumping_comments_until_offset(hash_node.closing_loc().end());
                 });
@@ -4131,7 +4150,7 @@ fn format_index_and_write_node<'src>(
 
     if let Some(arguments) = index_and_write_node.arguments() {
         ps.breakable_of(BreakableDelims::for_array(), |ps| {
-            format_arguments_node(ps, arguments)
+            format_arguments_node(ps, arguments, false)
         });
     }
 
@@ -4152,7 +4171,7 @@ fn format_index_operator_write_node<'src>(
 
     if let Some(arguments) = index_operator_write_node.arguments() {
         ps.breakable_of(BreakableDelims::for_array(), |ps| {
-            format_arguments_node(ps, arguments)
+            format_arguments_node(ps, arguments, false)
         });
     }
 
@@ -4175,7 +4194,7 @@ fn format_index_or_write_node<'src>(
 
     if let Some(arguments) = index_or_write_node.arguments() {
         ps.breakable_of(BreakableDelims::for_array(), |ps| {
-            format_arguments_node(ps, arguments)
+            format_arguments_node(ps, arguments, false)
         });
     }
 
@@ -4194,7 +4213,7 @@ fn format_index_target_node<'src>(
 
     if let Some(arguments) = index_target_node.arguments() {
         ps.breakable_of(BreakableDelims::for_array(), |ps| {
-            format_arguments_node(ps, arguments)
+            format_arguments_node(ps, arguments, false)
         });
     }
 }
@@ -4438,7 +4457,6 @@ fn format_lambda_node<'src>(ps: &mut ParserState<'src>, lambda_node: prism::Lamb
             {
                 if block_parameters.parameters().is_some() || !block_parameters.locals().is_empty()
                 {
-                    ps.emit_space();
                     ps.breakable_of(BreakableDelims::for_method_call(), |ps| {
                         format_block_parameters_names(
                             ps,
@@ -4564,7 +4582,7 @@ fn format_multi_targets<'src>(
     ps.with_start_of_line(false, |ps| {
         if has_lefts {
             let lefts_offset = lefts.last().unwrap().location().end();
-            format_list_like_thing(ps, lefts, lefts_offset, true);
+            format_list_like_thing(ps, lefts, lefts_offset, true, false);
         }
 
         if let Some(rest) = rest {
@@ -4583,7 +4601,7 @@ fn format_multi_targets<'src>(
                 ps.emit_comma_space();
             }
             let rights_offset = rights.last().unwrap().location().end();
-            format_list_like_thing(ps, rights, rights_offset, true);
+            format_list_like_thing(ps, rights, rights_offset, true, false);
         }
     });
 
@@ -4622,6 +4640,7 @@ fn format_next_node<'src>(ps: &mut ParserState<'src>, next_node: prism::NextNode
                     arguments_node.arguments(),
                     arguments_node.location().end(),
                     true,
+                    false,
                 );
             });
         });
@@ -4895,6 +4914,7 @@ fn format_return_node<'src>(ps: &mut ParserState<'src>, return_node: prism::Retu
                 ps.emit_space();
                 format_node(ps, arguments_list.last().unwrap());
             } else {
+                // The multi-line form of `return a, b` is bracketed, so it takes a trailing comma.
                 ps.breakable_of(BreakableDelims::for_return_kw(), |ps| {
                     ps.with_start_of_line(false, |ps| {
                         format_list_like_thing(
@@ -4902,6 +4922,7 @@ fn format_return_node<'src>(ps: &mut ParserState<'src>, return_node: prism::Retu
                             arguments_list,
                             arguments.location().end(),
                             false,
+                            true,
                         );
                     });
                 });
@@ -4982,7 +5003,7 @@ fn format_undef_node<'src>(ps: &mut ParserState<'src>, undef_node: prism::UndefN
 
     ps.emit_ident(b"undef ");
     ps.with_start_of_line(false, |ps| {
-        format_list_like_thing(ps, names, end_offset, true);
+        format_list_like_thing(ps, names, end_offset, true, false);
     });
 }
 
@@ -5017,6 +5038,7 @@ fn format_when_node<'src>(ps: &mut ParserState<'src>, when_node: prism::WhenNode
                     ps,
                     when_node.conditions(),
                     when_node.conditions().last().unwrap().location().end(),
+                    false,
                     false,
                 );
             });
@@ -5099,7 +5121,7 @@ fn format_yield_node<'src>(ps: &mut ParserState<'src>, yield_node: prism::YieldN
         };
 
         ps.breakable_of(delims, |ps| {
-            format_arguments_node(ps, arguments);
+            format_arguments_node(ps, arguments, false);
         });
     }
 }
@@ -5226,11 +5248,16 @@ fn unwrap_single_arg_paren<'src>(node: &prism::Node<'src>) -> Option<prism::Node
     Some(inner)
 }
 
+/// Formats a comma-separated list. When `trailing_comma` is set and the list is
+/// laid out across multiple lines, the last element gets a soft trailing comma.
+/// A trailing `...` is never given one, and a trailing keyword hash receives the
+/// flag itself so its comma lands after its last pair.
 fn format_list_like_thing<'src>(
     ps: &mut ParserState<'src>,
     node_list: prism::NodeList<'src>,
     end_offset: SourceOffset,
     single_line: bool,
+    trailing_comma: bool,
 ) -> bool {
     let mut emitted_args = false;
     let args_count = node_list.len();
@@ -5246,6 +5273,14 @@ fn format_list_like_thing<'src>(
                     }
                 } else {
                     ps.with_start_of_line(false, |ps| {
+                        let is_last = idx == args_count - 1;
+                        // A trailing keyword hash gets the flag itself, so its comma lands after
+                        // its last pair, and the outer list must not add a second one.
+                        let keyword_hash = expr.as_keyword_hash_node();
+                        let takes_trailing_comma = trailing_comma
+                            && is_last
+                            && keyword_hash.is_none()
+                            && expr.as_forwarding_arguments_node().is_none();
                         if let Some(assoc_node) = expr.as_assoc_node() {
                             if idx > 0 {
                                 ps.emit_soft_indent();
@@ -5256,15 +5291,21 @@ fn format_list_like_thing<'src>(
                                 ps.emit_soft_indent();
                             }
                             format_assoc_splat_node(ps, splat_node)
+                        } else if let Some(keyword_hash) = keyword_hash {
+                            ps.emit_soft_indent();
+                            format_keyword_hash_node(ps, keyword_hash, trailing_comma && is_last);
                         } else {
                             ps.emit_soft_indent();
                             format_node(ps, expr);
                         }
 
-                        if idx != args_count - 1 {
+                        if !is_last {
                             ps.emit_comma();
                             ps.emit_soft_newline();
                         } else {
+                            if takes_trailing_comma {
+                                ps.emit_soft_trailing_comma();
+                            }
                             ps.shift_comments();
                         }
                     });

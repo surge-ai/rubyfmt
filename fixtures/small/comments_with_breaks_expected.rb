@@ -55,7 +55,7 @@ T.let(
 
   # Things!
   [
-    T::Hash[Stuff]
+    T::Hash[Stuff],
   ],
-  T::Hash[Stuff]
+  T::Hash[Stuff],
 )

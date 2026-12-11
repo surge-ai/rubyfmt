@@ -1,11 +1,11 @@
 Fooooooooooooooooooooooo::Bar(
-  "foooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+  "foooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
 )
 Moooooooooooooo::Baaaaaaaaaaaaaaaaaaaaaaaaaar::Baz(
-  "foooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+  "foooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
 )
 Foo::Bar(
-  "a very long string argument that pushes this call over the limit of one hundred and twenty characters that should break"
+  "a very long string argument that pushes this call over the limit of one hundred and twenty characters that should break",
 )
   .baz
 Foo::Bar("arg")
@@ -13,8 +13,8 @@ Foo::Bar("arg")
   .qux("a very long string argument that pushes this call over the limit of one hundred and twenty characters")
 Foo::Bar("short")
 Foo::Bar(
-  "bazzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+  "bazzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
 )
   .quux::AHH(
-    "AAAAAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"
+    "AAAAAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
   )

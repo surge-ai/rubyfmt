@@ -72,7 +72,7 @@ impl BreakableDelims {
             DelimiterKind::BlockParams => (b" |", b"|"),
             DelimiterKind::Array => (b"[", b"]"),
             DelimiterKind::When => (b" ", b""),
-            DelimiterKind::Hash => (b"{", b"}"),
+            DelimiterKind::Hash => (b"{ ", b" }"),
             DelimiterKind::BraceBlock => (b"{", b" }"),
             DelimiterKind::BinaryOp => (b"", b""),
             DelimiterKind::Parens => (b"(", b")"),

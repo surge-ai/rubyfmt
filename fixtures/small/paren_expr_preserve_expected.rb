@@ -38,7 +38,7 @@ foo(
     else
       :other
     end
-  )
+  ),
 )
 
 # begin/end blocks
@@ -49,5 +49,5 @@ foo(
     rescue
       fallback
     end
-  )
+  ),
 )

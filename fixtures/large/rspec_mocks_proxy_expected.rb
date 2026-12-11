@@ -79,7 +79,7 @@ module RSpec
 
         meth_double.build_expectation(
           @error_generator,
-          @order_group
+          @order_group,
         )
       end
 

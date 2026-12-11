@@ -3,11 +3,11 @@ return head(:oh)
 return render(json: {})
 return [
   a,
-  b
+  b,
 ]
 return [
   a,
-  b
+  b,
 ]
 return a, b
 return [a, b]

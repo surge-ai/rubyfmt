@@ -12,15 +12,15 @@
     ReallyLongThing,
     ReallyLongThing,
     ReallyLongThing,
-    ReallyLongThing
+    ReallyLongThing,
   ],
   ReallyLongThing,
-  ReallyLongThing
+  ReallyLongThing,
 ]
 
 if Opus::Foo::Bar::Baz::ReallyLongName::Example::ExampleExampleExampleExampleExampleExampleExampleExample.calls_a_thing(
     a,
-    b
+    b,
   )
   puts("")
 end

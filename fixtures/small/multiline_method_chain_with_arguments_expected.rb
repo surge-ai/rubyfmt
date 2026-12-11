@@ -2,7 +2,7 @@
 def stub_server(path:, body: {})
   stub_request(
     :get,
-    "https://example.com#{path}"
+    "https://example.com#{path}",
   )
     .to_return(body: body.to_json)
 end
@@ -12,7 +12,7 @@ end
   "alternative_fields" => (thing_one(id, api) +
     thing_two(
       id,
-      api
+      api,
     ))
-    .sort
+    .sort,
 }

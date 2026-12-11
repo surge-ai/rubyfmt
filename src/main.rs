@@ -3,12 +3,14 @@
 use clap::Parser;
 use ignore::WalkBuilder;
 use ignore::gitignore::GitignoreBuilder;
+use rayon::prelude::*;
 use rubyfmt::init_logger;
 use similar::TextDiff;
+use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::fs::{File, OpenOptions, read};
 use std::io::{self, BufRead, BufReader, IsTerminal, Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, exit};
 use std::sync::{Arc, Mutex};
 
@@ -280,7 +282,8 @@ fn get_command_line_options() -> CommandlineOpts {
     }
 }
 
-fn iterate_input_files(opts: &CommandlineOpts, f: InputFunc) {
+/// Runs `f` on every input and returns the inputs in the order they were visited.
+fn iterate_input_files(opts: &CommandlineOpts, f: InputFunc) -> Vec<PathBuf> {
     if opts.include_paths.is_empty() {
         // If not include paths are present, assume user is passing via STDIN
         let mut buffer = Vec::new();
@@ -290,7 +293,7 @@ fn iterate_input_files(opts: &CommandlineOpts, f: InputFunc) {
             let mut command = Command::new(std::env::current_exe().unwrap());
             command.arg("--help");
             command.spawn().unwrap().wait().unwrap();
-            return;
+            return Vec::new();
         }
 
         io::stdin()
@@ -304,75 +307,90 @@ fn iterate_input_files(opts: &CommandlineOpts, f: InputFunc) {
                 if !opts.check {
                     puts_stdout(&buffer);
                 }
-                return;
+                return Vec::new();
             }
             path
         } else {
             Path::new("stdin")
         };
 
-        f((path, &buffer))
+        f((path, &buffer));
+        vec![path.to_path_buf()]
     } else {
-        let mut file_paths = Vec::new();
-        let mut dir_paths = Vec::new();
-        for path in &opts.include_paths {
-            if Path::new(&path).is_file() {
-                file_paths.push(path)
-            } else {
-                dir_paths.push(path)
-            }
-        }
+        let file_paths = collect_input_paths(opts);
 
-        if !file_paths.is_empty() {
-            for result in
-                file_walker_builder(file_paths, opts.include_gitignored, opts.include_hidden)
-                    .build()
-            {
-                match result {
-                    Ok(pp) => {
-                        let file_path = pp.path();
-                        match read(file_path) {
-                            Ok(buffer) => f((file_path, &buffer)),
-                            Err(e) => handle_execution_error(
-                                opts,
-                                ExecutionError::IOError(e, file_path.display().to_string()),
-                            ),
-                        }
-                    }
-                    Err(e) => handle_execution_error(opts, ExecutionError::FileSearchFailure(e)),
-                }
-            }
+        // Only modes that write nothing to stdout run in parallel, so output never interleaves.
+        if opts.in_place || opts.check {
+            file_paths
+                .par_iter()
+                .for_each(|file_path| process_input_file(opts, file_path, f));
+        } else {
+            file_paths
+                .iter()
+                .for_each(|file_path| process_input_file(opts, file_path, f));
         }
-
-        if !dir_paths.is_empty() {
-            for result in
-                file_walker_builder(dir_paths, opts.include_gitignored, opts.include_hidden).build()
-            {
-                match result {
-                    Ok(pp) => {
-                        let file_path = pp.path();
-
-                        if file_path.is_file()
-                            && file_path.extension().and_then(OsStr::to_str) == Some("rb")
-                        {
-                            match read(file_path) {
-                                Ok(buffer) => f((file_path, &buffer)),
-                                Err(e) => handle_execution_error(
-                                    opts,
-                                    ExecutionError::IOError(e, file_path.display().to_string()),
-                                ),
-                            }
-                        }
-                    }
-                    Err(e) => handle_execution_error(opts, ExecutionError::FileSearchFailure(e)),
-                }
-            }
-        }
+        file_paths
     }
 }
 
-type InputFunc<'a> = &'a dyn Fn((&Path, &[u8]));
-type FormattingFunc<'a> = &'a dyn Fn((&Path, &[u8], Option<Vec<u8>>));
+/// Expands the include paths into the Ruby files to format, reporting walk errors as it goes.
+fn collect_input_paths(opts: &CommandlineOpts) -> Vec<PathBuf> {
+    let mut file_paths = Vec::new();
+    let mut dir_paths = Vec::new();
+    for path in &opts.include_paths {
+        if Path::new(&path).is_file() {
+            file_paths.push(path)
+        } else {
+            dir_paths.push(path)
+        }
+    }
+
+    let mut input_paths = Vec::new();
+
+    if !file_paths.is_empty() {
+        for result in
+            file_walker_builder(file_paths, opts.include_gitignored, opts.include_hidden).build()
+        {
+            match result {
+                Ok(pp) => input_paths.push(pp.into_path()),
+                Err(e) => handle_execution_error(opts, ExecutionError::FileSearchFailure(e)),
+            }
+        }
+    }
+
+    if !dir_paths.is_empty() {
+        for result in
+            file_walker_builder(dir_paths, opts.include_gitignored, opts.include_hidden).build()
+        {
+            match result {
+                Ok(pp) => {
+                    let file_path = pp.into_path();
+                    if file_path.is_file()
+                        && file_path.extension().and_then(OsStr::to_str) == Some("rb")
+                    {
+                        input_paths.push(file_path);
+                    }
+                }
+                Err(e) => handle_execution_error(opts, ExecutionError::FileSearchFailure(e)),
+            }
+        }
+    }
+
+    input_paths
+}
+
+fn process_input_file(opts: &CommandlineOpts, file_path: &Path, f: InputFunc) {
+    match read(file_path) {
+        Ok(buffer) => f((file_path, &buffer)),
+        Err(e) => handle_execution_error(
+            opts,
+            ExecutionError::IOError(e, file_path.display().to_string()),
+        ),
+    }
+}
+
+type InputFunc<'a> = &'a (dyn Fn((&Path, &[u8])) + Sync);
+type FormattingFunc<'a> = &'a (dyn Fn((&Path, &[u8], Option<Vec<u8>>)) + Sync);
 
 fn iterate_formatted(opts: &CommandlineOpts, f: FormattingFunc) {
     iterate_input_files(
@@ -406,37 +424,41 @@ fn main() {
 
     match opts {
         CommandlineOpts { check: true, .. } => {
-            let text_diffs: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+            // Files are checked in parallel, so each diff is tagged with its path and
+            // reordered to match the order inputs were visited before printing.
+            let text_diffs: Arc<Mutex<Vec<(PathBuf, String)>>> = Arc::new(Mutex::new(Vec::new()));
             let errors_count: Arc<Mutex<usize>> = Arc::new(Mutex::new(0));
 
-            iterate_input_files(
-                &opts,
-                &|(file_path, before)| match rubyfmt_string(&opts, before) {
-                    Ok(None) => {}
-                    Ok(Some(fmtted)) => {
-                        let diff = TextDiff::from_lines(before, &fmtted);
-                        let path_string = file_path.to_str().unwrap();
-                        text_diffs.lock().unwrap().push(format!(
-                            "{}",
-                            diff.unified_diff().header(path_string, path_string)
-                        ));
-                    }
-                    Err(e) => {
-                        handle_rubyfmt_error(
-                            e,
-                            &file_path.display().to_string(),
-                            ErrorExit::NoExit,
-                        );
-                        *errors_count.lock().unwrap() += 1;
-                    }
-                },
-            );
+            let visited = iterate_input_files(&opts, &|(file_path, before)| match rubyfmt_string(
+                &opts, before,
+            ) {
+                Ok(None) => {}
+                Ok(Some(fmtted)) => {
+                    let diff = TextDiff::from_lines(before, &fmtted);
+                    let path_string = file_path.to_str().unwrap();
+                    let rendered =
+                        format!("{}", diff.unified_diff().header(path_string, path_string));
+                    text_diffs
+                        .lock()
+                        .unwrap()
+                        .push((file_path.to_path_buf(), rendered));
+                }
+                Err(e) => {
+                    handle_rubyfmt_error(e, &file_path.display().to_string(), ErrorExit::NoExit);
+                    *errors_count.lock().unwrap() += 1;
+                }
+            });
 
-            let all_diffs = text_diffs.lock().unwrap();
+            let mut all_diffs = std::mem::take(&mut *text_diffs.lock().unwrap());
+            let mut position: HashMap<&Path, usize> = HashMap::new();
+            for (idx, path) in visited.iter().enumerate() {
+                position.entry(path.as_path()).or_insert(idx);
+            }
+            all_diffs.sort_by_key(|(path, _)| position.get(path.as_path()).copied());
 
             let mut diffs_reported = 0;
 
-            for diff in all_diffs.iter() {
+            for (_, diff) in all_diffs.iter() {
                 if !diff.is_empty() {
                     puts_stdout(diff.as_bytes());
                     diffs_reported += 1

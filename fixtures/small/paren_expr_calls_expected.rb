@@ -4,7 +4,7 @@ other_cool_method((a + b).round(4))
 # rubocop:disable PrisonGuard/PrivateModule
 (foo(
   # rubocop:enable PrisonGuard/PrivateModule
-  foo
+  foo,
 ))
   .flatten
 
@@ -12,7 +12,7 @@ other_cool_method((a + b).round(4))
 (MyModel::InSomeNamespace
   .load_one(
     # rubocop:enable Style/Stuff
-    {name: "name"}
+    { name: "name" },
   )
   &.rules)
   .freeze

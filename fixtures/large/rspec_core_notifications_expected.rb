@@ -241,7 +241,7 @@ module RSpec::Core
           "\n     ",
           Formatters::ExceptionPresenter::PENDING_DETAIL_FORMATTER.call(example, colorizer),
           "\n",
-          colorizer.wrap("     # #{formatted_caller}\n", :detail)
+          colorizer.wrap("     # #{formatted_caller}\n", :detail),
         ].join("")
       end
     end
@@ -306,7 +306,7 @@ module RSpec::Core
       :failed_examples,
       :pending_examples,
       :load_time,
-      :errors_outside_of_examples_count
+      :errors_outside_of_examples_count,
     )
 
     class SummaryNotification

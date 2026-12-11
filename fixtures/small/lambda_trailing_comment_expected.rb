@@ -1,4 +1,4 @@
--> (local) {
+->(local) {
   cached_connections = applications.map { |x| x }
   return cached_connections.size == applications.size
   # for now assume cache miss
@@ -10,7 +10,7 @@
   # trailing comment
 }
 
--> (local) do
+->(local) do
   cached_connections = applications.map { |x| x }
   return cached_connections.size == applications.size
   # for now assume cache miss

@@ -1,5 +1,5 @@
 def example
-  -> (arg_a, arg_b) {
+  ->(arg_a, arg_b) {
     # On multiple lines!
     with_comments!
     # whew this is so cool that this works
@@ -11,8 +11,8 @@ def example
   }
 
   -> do
-    {this_one_is: "weird"}
+    { this_one_is: "weird" }
   end
 
-  -> (arg) { ok_finally_a_normal_one }
+  ->(arg) { ok_finally_a_normal_one }
 end

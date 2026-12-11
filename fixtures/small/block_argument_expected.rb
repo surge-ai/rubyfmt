@@ -5,5 +5,5 @@ T.let(
   when B
     "B"
   end,
-  String
+  String,
 )

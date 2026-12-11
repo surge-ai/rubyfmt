@@ -3,12 +3,12 @@ def blorp
 end
 
 This::Is::Some::SuperDuperLongConstantThatOnlyHasOneCallInTheChain.build(
-  reason: Because::ThisCouldCauseUsSome::SeriousProblemsIfWeTriedToMultilineIt::EventThoughItActuallyDoesExtendBeyondTheLimit
+  reason: Because::ThisCouldCauseUsSome::SeriousProblemsIfWeTriedToMultilineIt::EventThoughItActuallyDoesExtendBeyondTheLimit,
 )
 
 This::Is::Some::SuperDuperLongConstantThatOnlyHasOneCallInTheChain
   .build(
-    reason: Because::IPutThisOnMultipleLines
+    reason: Because::IPutThisOnMultipleLines,
   )
 
 this.surprisingly.can_break

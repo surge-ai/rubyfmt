@@ -1,6 +1,6 @@
 sig {
   params(
-    route: String
+    route: String,
   )
     .void
 }
@@ -11,7 +11,7 @@ end
 class Foo
   sig {
     override.returns(
-      T::Array[T.class_of(Some::Really::Long::Name::ThatshouldprobablybealisedbutisntbecauseThis::IsATestStub)]
+      T::Array[T.class_of(Some::Really::Long::Name::ThatshouldprobablybealisedbutisntbecauseThis::IsATestStub)],
     )
   }
   def example = begin

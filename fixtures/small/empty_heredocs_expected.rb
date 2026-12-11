@@ -8,16 +8,16 @@ empty = <<EMPTY
 EMPTY
 
 empty = [
-  <<~EMPTY
+  <<~EMPTY,
   EMPTY
 ]
 
 empty = [
-  <<-EMPTY
+  <<-EMPTY,
   EMPTY
 ]
 
 empty = [
-  <<EMPTY
+  <<EMPTY,
 EMPTY
 ]

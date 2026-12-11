@@ -6,11 +6,13 @@ A fast, opinionated Ruby formatter written in Rust.
 
 Pronunciation: (en) "Ruby Format", (jp) ルビーフォーマット
 
+This is the `surge-ai` fork of [fables-tales/rubyfmt](https://github.com/fables-tales/rubyfmt). See [Fork differences from upstream](#fork-differences-from-upstream-fables-talesrubyfmt).
+
 ## Quick Start
 
 ```bash
-# Install
-brew install rubyfmt
+# Install (see "Installing this fork" below)
+mise use -g "github:surge-ai/rubyfmt@<tag>"
 
 # Format a file in place
 rubyfmt -i myfile.rb
@@ -19,18 +21,52 @@ rubyfmt -i myfile.rb
 rubyfmt myfile.rb
 ```
 
+## Fork differences from upstream `fables-tales/rubyfmt`
+
+This fork starts from upstream `trunk` at `v0.14.2-53` and changes the following:
+
+- **Trailing commas in multi-line lists.** The last element of a multi-line array literal, non-empty hash, parenthesized call argument list, `super(...)`, or bracketed multi-line `return a, b` gets a trailing comma. Single-line output never has one. Calls with a `&block` argument, `...` forwarding, `yield`, `def` and block parameters, and `when` clauses do not get one.
+- **Spaces inside single-line hash braces.** `{ a: 1 }` instead of `{a: 1}`, including hash patterns. Empty hashes stay `{}`.
+- **No space in stabby lambda parameters.** `->(x) { x }` instead of `-> (x) { x }`.
+- **Multi-core formatting.** `-i` and `-c` process files in parallel with [rayon](https://crates.io/crates/rayon). Stdout mode stays sequential so output never interleaves. Check-mode diffs are printed in the order the inputs were given.
+- **Release binaries.** Tagged releases (`v*`) publish `rubyfmt-<tag>-<os>-<arch>.tar.gz` for `Darwin-arm64`, `Linux-x86_64` and `Linux-aarch64`, plus a `SHA256SUMS` file. Automatic prerelease tagging on trunk pushes is disabled.
+
+**Known limitation:** the newest `ruby-prism` on crates.io (2.2.0) does not parse trailing commas in `yield(...,)`, which Ruby 3.4 and later accept. rubyfmt reports a syntax error for such input rather than formatting it. This applies to upstream too.
+
 ## Installation
 
-### Homebrew
+### Installing this fork
+
+Release assets are named `rubyfmt-<tag>-<os>-<arch>.tar.gz`, where `<os>-<arch>` is `uname -s`-`uname -m` (`Darwin-arm64`, `Linux-x86_64` or `Linux-aarch64`). Every release includes a `SHA256SUMS` file.
+
+With [mise](https://mise.jdx.dev):
 
 ```bash
-brew install rubyfmt
+mise use -g "github:surge-ai/rubyfmt@<tag>"
 ```
+
+With curl, verifying the checksum before installing:
+
+```bash
+TAG=<tag>
+PLATFORM="$(uname -s)-$(uname -m)"
+BASE="https://github.com/surge-ai/rubyfmt/releases/download/${TAG}"
+
+curl -fsSLO "${BASE}/rubyfmt-${TAG}-${PLATFORM}.tar.gz"
+curl -fsSLO "${BASE}/SHA256SUMS"
+grep " rubyfmt-${TAG}-${PLATFORM}.tar.gz\$" SHA256SUMS > checksum.txt
+shasum -a 256 -c checksum.txt   # on Linux: sha256sum -c checksum.txt
+
+tar -xzf "rubyfmt-${TAG}-${PLATFORM}.tar.gz" rubyfmt
+install -m 0755 rubyfmt "$HOME/.local/bin/rubyfmt"
+```
+
+Homebrew: `brew install rubyfmt` installs upstream `fables-tales/rubyfmt`, not this fork. This fork does not have its own Homebrew tap yet.
 
 ### Build from Source
 
-1. Make sure you have Cargo installed
-2. Run `cargo build --release`
+1. Make sure you have Cargo installed (Rust 1.99.0 is what CI uses)
+2. Run `cargo build --release --bin rubyfmt-main`
 3. Copy `target/release/rubyfmt-main` to somewhere on your path as `rubyfmt`
 
 ## Usage

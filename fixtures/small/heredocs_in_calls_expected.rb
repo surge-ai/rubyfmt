@@ -1,7 +1,7 @@
 puts(
   1,
   2,
-  <<~TXT
+  <<~TXT,
     3
     4
   TXT
@@ -10,7 +10,7 @@ puts(
 puts(
   1,
   2,
-  <<TXT
+  <<TXT,
     3
     4
 TXT
@@ -20,7 +20,7 @@ def foo
   puts(
     1,
     2,
-    <<~TXT
+    <<~TXT,
       3
       4
     TXT
@@ -29,7 +29,7 @@ def foo
   puts(
     1,
     2,
-    <<TXT
+    <<TXT,
       3
       4
 TXT

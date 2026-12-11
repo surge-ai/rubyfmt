@@ -31,7 +31,7 @@ end
 sig(:final) do
   params(
     a: String,
-    b: String
+    b: String,
   )
     .void
 end
@@ -50,8 +50,8 @@ end
 
 fake_annotation(
   {
-    a: b
-  }
+    a: b,
+  },
 )
 def self.long_boi
 end
@@ -60,8 +60,8 @@ long_annotation(
   [
     1,
     2,
-    3
-  ]
+    3,
+  ],
 )
 def self.multiline_boi
 end
@@ -70,7 +70,7 @@ boop(
   %w[
     a
     b
-  ]
+  ],
 )
 def example
 end
@@ -79,7 +79,7 @@ boop(
   %W[
     a
     b
-  ]
+  ],
 )
 def example
 end
@@ -95,7 +95,7 @@ class Bees
     params(
       first_param: MyClass,
       # This one is the second one, nice
-      second_param: YourClass
+      second_param: YourClass,
     )
       .void
     # Please not the bees!

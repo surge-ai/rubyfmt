@@ -1,32 +1,32 @@
 a.bees = {
   # Stuff
-  honey: "hive"
+  honey: "hive",
 }
 
 x.config = {
   # First setting
   debug: true,
   # Second setting
-  verbose: false
+  verbose: false,
 }
 
 y.options = {
-  enabled: true
+  enabled: true,
   # trailing comment
 }
 
 obj.data = {
   # Comment line 1
   # Comment line 2
-  key: "value"
+  key: "value",
 }
 
 foo.bar.baz = {
   # inside hash
-  item: 123
+  item: 123,
 }
 
 maybe&.setting = {
   # safe navigation comment
-  value: nil
+  value: nil,
 }

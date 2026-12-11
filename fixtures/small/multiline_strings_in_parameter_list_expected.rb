@@ -14,5 +14,5 @@ puts(
     earl grey
     oolong
   ",
-  :rice
+  :rice,
 )

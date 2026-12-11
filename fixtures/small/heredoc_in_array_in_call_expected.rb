@@ -3,10 +3,10 @@ module UI
     def self.text
       run_thing(
         [
-          <<~CMD
+          <<~CMD,
             print("hello world")
           CMD
-        ]
+        ],
       )
     end
   end

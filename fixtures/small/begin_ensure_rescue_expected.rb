@@ -47,23 +47,23 @@ class ForIndents
     begin
       foo = ThisCalls.multiline_method(
         thing: "wow",
-        other_thing: "even more wow"
+        other_thing: "even more wow",
       )
     rescue
       ThisCalls.another_multiline_method(
         this: "*Owen Wilson Voice* wow",
         that: "I don't know more ways to say wow",
-        the_other: "wowie zowie"
+        the_other: "wowie zowie",
       )
     else
       ThisCalls.a_third_multiline_method(
         first: "WOWOWOWOWOWOW",
-        second: "wOwOwOwOwOwOw"
+        second: "wOwOwOwOwOwOw",
       )
     ensure
       ThisCalls.the_last_multiline_method(
         bada_bing: "zowie wowie",
-        bada_boom: "WoWoWoWoWoWoW"
+        bada_boom: "WoWoWoWoWoWoW",
       )
     end
   end

@@ -10,7 +10,7 @@ def foo(
 )
 end
 
-{:a => :b}
+{ :a => :b }
 
 a do |;x|
 end
@@ -27,5 +27,5 @@ a = [
   fqewfqwef,
   qwefqwefewq,
   qwefqwef,
-  qewfweq
+  qewfweq,
 ]

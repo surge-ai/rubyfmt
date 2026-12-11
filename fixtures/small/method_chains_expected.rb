@@ -8,11 +8,11 @@ returns_array
   end
   .maybe_chain?(
     a: "",
-    b: ""
+    b: "",
   )
   .definitely_chain(
     a: "",
-    b: ""
+    b: "",
   )
 
 foo.bar.baz
@@ -66,7 +66,7 @@ hash
 params(
   route: String,
   config: T.nilable(Some::Really::Long::Type::Name),
-  block: T.proc.bind(Some::Really::Long::Type::Name::In::This::Proc).void
+  block: T.proc.bind(Some::Really::Long::Type::Name::In::This::Proc).void,
 )
   .void
 
@@ -74,14 +74,14 @@ Opus::Foo
   .params(
     route: String,
     config: T.nilable(Some::Really::Long::Type::Name),
-    block: T.proc.bind(Some::Really::Long::Type::Name::In::This::Proc).void
+    block: T.proc.bind(Some::Really::Long::Type::Name::In::This::Proc).void,
   )
   .void
 
 [
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "aaaaaaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAA",
-  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
 ].map do |shout|
   shout.upcase
 end
@@ -110,7 +110,7 @@ this_chain = is_long
 
 MyModule::MyClass.foo(
   a: "",
-  b: ""
+  b: "",
 )
 
 var = MyModule::MyClass
@@ -124,7 +124,7 @@ var = MyModule::MyClass
   .bacon
   .next_call(
     a: "",
-    b: ""
+    b: "",
   )
 
 ThisIs::OnlyOneCall
@@ -158,7 +158,7 @@ def gather_thanes!
     .reject { |m| (m < Wrangler::GoatWrangler) }
     .thing(
       a: "",
-      b: ""
+      b: "",
     )
     .fight_hrothgar
     # I discovered that the dragon had put a charm on me: no weapon could cut me.
@@ -170,7 +170,7 @@ end
 
 x = [
   1,
-  2
+  2,
 ]
   .map do |x|
     # hi
@@ -192,8 +192,8 @@ My::Error.soft(
     message_token: message.token,
 
     # Some comments!
-    value: id_or_email.name
-  }
+    value: id_or_email.name,
+  },
 )
 
 # rubocop:disable PrisonGuard/PrivateModule

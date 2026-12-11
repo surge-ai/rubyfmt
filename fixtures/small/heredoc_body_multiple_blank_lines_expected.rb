@@ -37,7 +37,7 @@ bar = <<RUBY
 RUBY
 
 foo(
-  <<~RUBY
+  <<~RUBY,
 
 
   RUBY

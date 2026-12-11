@@ -1,8 +1,8 @@
 # Hash pattern matching
 case hash
-in {name: n, age: a}
+in { name: n, age: a }
   puts("#{n} is #{a}")
-in {name:}
+in { name: }
   puts(name)
 end
 
@@ -24,9 +24,9 @@ end
 
 # Hash pattern without braces (should add braces)
 case data
-in {name: n, age: a}
+in { name: n, age: a }
   puts(n)
-in {foo:, bar:}
+in { foo:, bar: }
   puts(foo)
 end
 
