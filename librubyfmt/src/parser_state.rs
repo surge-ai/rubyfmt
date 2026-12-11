@@ -594,6 +594,13 @@ impl<'src> ParserState<'src> {
     }
 
     /// A comma that is written only when the enclosing list is multi-line.
+    /// The space between `->` and its parameters, which the compact option removes.
+    pub(crate) fn emit_lambda_params_space(&mut self) {
+        if !self.options.compact_lambda_params {
+            self.emit_space();
+        }
+    }
+
     pub(crate) fn emit_soft_trailing_comma(&mut self) {
         if self.options.trailing_commas {
             self.push_abstract_token(AbstractLineToken::SoftTrailingComma);
