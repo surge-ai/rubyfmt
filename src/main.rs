@@ -47,6 +47,10 @@ struct CommandlineOpts {
     #[clap(long, name = "include-hidden")]
     include_hidden: bool,
 
+    /// Put a trailing comma after the last element of multi-line arrays, hashes and argument lists.
+    #[clap(long, name = "trailing-commas")]
+    trailing_commas: bool,
+
     /// Only format ruby files containing the magic `# rubyfmt: true` header
     #[clap(long, name = "header-opt-in")]
     header_opt_in: bool,
@@ -154,6 +158,7 @@ fn rubyfmt_string(
     &CommandlineOpts {
         header_opt_in,
         header_opt_out,
+        trailing_commas,
         ..
     }: &CommandlineOpts,
     buffer: &[u8],
@@ -180,7 +185,8 @@ fn rubyfmt_string(
         }
     }
 
-    rubyfmt::format_buffer(buffer).map(Some)
+    let options = rubyfmt::FormatOptions { trailing_commas };
+    rubyfmt::format_buffer_with_options(buffer, options).map(Some)
 }
 
 /******************************************************/

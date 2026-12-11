@@ -1,3 +1,4 @@
+use crate::FormatOptions;
 use crate::comment_block::{CommentBlock, Merge};
 use crate::delimiters::BreakableDelims;
 use crate::file_comments::FileComments;
@@ -55,6 +56,7 @@ impl IndentDepth {
 
 #[derive(Debug)]
 pub struct ParserState<'src> {
+    options: FormatOptions,
     indent_depth: IndentDepth,
     start_of_line: Vec<bool>,
     suppress_comments_stack: Vec<bool>,
@@ -141,7 +143,10 @@ impl<'src> ParserState<'src> {
     {
         let current_line = self.current_orig_line_number;
 
-        let mut outer = std::mem::replace(self, ParserState::new(FileComments::default()));
+        let mut outer = std::mem::replace(
+            self,
+            ParserState::new(FileComments::default(), self.options),
+        );
         self.comments_hash = std::mem::take(&mut outer.comments_hash);
         self.start_of_line = std::mem::take(&mut outer.start_of_line);
         self.current_orig_line_number = current_line;
@@ -577,6 +582,13 @@ impl<'src> ParserState<'src> {
         self.spaces_after_last_newline = self.current_spaces();
     }
 
+    /// A comma that is written only when the enclosing list is multi-line.
+    pub(crate) fn emit_soft_trailing_comma(&mut self) {
+        if self.options.trailing_commas {
+            self.push_abstract_token(AbstractLineToken::SoftTrailingComma);
+        }
+    }
+
     pub(crate) fn emit_soft_indent(&mut self) {
         self.push_abstract_token(AbstractLineToken::SoftIndent {
             depth: self.current_spaces(),
@@ -789,8 +801,9 @@ impl<'src> ParserState<'src> {
 }
 
 impl<'src> ParserState<'src> {
-    pub(crate) fn new(fc: FileComments<'src>) -> Self {
+    pub(crate) fn new(fc: FileComments<'src>, options: FormatOptions) -> Self {
         ParserState {
+            options,
             indent_depth: IndentDepth::new(),
             start_of_line: vec![true],
             suppress_comments_stack: vec![false],
