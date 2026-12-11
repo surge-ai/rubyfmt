@@ -786,7 +786,13 @@ fn test_includes_gitignored() {
     )
     .unwrap();
     assert_eq!(
-        format!("{}", file_two.path().file_name().unwrap().to_str().unwrap()),
+        file_two
+            .path()
+            .file_name()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_string(),
         read_to_string(dir.path().join(".gitignore")).unwrap()
     );
 

@@ -10,7 +10,7 @@ MIND_BLOWING_RUBY = T.let(
   <<~'RUBY',
     puts("Ruby in Ruby, whoooooaaaaaaa")
   RUBY
-  String
+  String,
 )
 
 # prints: "One plus one is \#{1 + 1}\n"

@@ -32,14 +32,14 @@ a[
     def foo
       puts(a)
     end
-  end
+  end,
 ]
 a[
   begin
     ""
   rescue StandardException
     ""
-  end
+  end,
 ]
 # Users can override #[] to not have args
 a[]

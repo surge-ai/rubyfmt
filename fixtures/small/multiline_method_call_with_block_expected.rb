@@ -1,6 +1,6 @@
 opts.on(
   "--dst-dir=FOLDER",
   String,
-  "description"
+  "description",
 ) do |dir|
 end

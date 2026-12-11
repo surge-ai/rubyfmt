@@ -3,7 +3,7 @@ module Example
     if Rails.env.staging? || Rails.env.production?
       config.middleware.insert_before(
         ActionDispatch::Cookies,
-        SessionCookieUpgrader
+        SessionCookieUpgrader,
       )
     end
   end
@@ -12,30 +12,30 @@ end
 if c
   foo(
     a,
-    b
+    b,
   )
 end
 
 unless c
   foo(
     a,
-    b
+    b,
   )
 end
 
 if some_method(
     x,
-    y
+    y,
   )
   foo(
     a,
-    b
+    b,
   )
 end
 
 if some_method(
     x,
-    y
+    y,
   )
   foo(a, b)
 end
@@ -47,20 +47,20 @@ end
 if Rails.env.staging? || Rails.env.production?
   config.middleware.insert_before(
     ActionDispatch::Cookies,
-    SessionCookieUpgrader
+    SessionCookieUpgrader,
   )
 end
 
 # Multiple modifier conditionals separated by blank lines.
 if c
   foo(
-    a
+    a,
   )
 end
 
 unless d
   bar(
-    b
+    b,
   )
 end
 
@@ -69,7 +69,7 @@ if cond
   foo(
     a,
     # mid-arg comment
-    b
+    b,
   )
 end
 
@@ -77,7 +77,7 @@ if cond
   foo(
     a,
 
-    b
+    b,
   )
 end
 
@@ -86,7 +86,7 @@ if cond
     a,
 
     # comment after blank
-    b
+    b,
   )
 end
 
@@ -95,7 +95,7 @@ end
 if cond
   foo(
     a,
-    b
+    b,
   )
 end
 
@@ -104,7 +104,7 @@ def m
   if cond
     foo(
       a,
-      b
+      b,
     )
   end
 end

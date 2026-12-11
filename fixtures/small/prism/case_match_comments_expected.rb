@@ -3,7 +3,7 @@ case value
 in [a, b]
   # comment inside body
   puts(a)
-in {name: n}
+in { name: n }
   # another body comment
   puts(n)
 else

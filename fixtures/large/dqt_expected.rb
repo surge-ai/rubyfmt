@@ -32,7 +32,7 @@ module MathsAndPhysics
       # Others in mathematical sciences
       "G9",
       # Physics
-      "F3"
+      "F3",
     ].freeze
 
     # The record transformed from a DQTReportCsv. Expected to contain the keys:

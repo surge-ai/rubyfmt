@@ -33,7 +33,7 @@ end
   wer,
   qwer,
   qwe,
-  r
+  r,
 ]
 
 [a, *b, c, *d]
@@ -57,5 +57,5 @@ end
   fqwe,
   fqw,
   efwqe,
-  fqe
+  fqe,
 ]

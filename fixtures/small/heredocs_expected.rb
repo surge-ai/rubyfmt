@@ -44,13 +44,13 @@ class Foo
     <<~MESSAGE,
       Something bad happened! Aaahhh!
     MESSAGE
-    String
+    String,
   )
 end
 
 class Foo
   description(
-    <<~DESC
+    <<~DESC,
       thing
     DESC
   )
@@ -61,7 +61,7 @@ end
 
 add_offense(
   node,
-  message: <<~RB
+  message: <<~RB,
     Oh no you did something bad to rubocop.
     rubocop SMASH
   RB

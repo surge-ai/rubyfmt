@@ -1,17 +1,17 @@
 foo(
-  <<~RUBY
+  <<~RUBY,
 
   RUBY
 )
 
 foo(
-  <<-RUBY
+  <<-RUBY,
 
   RUBY
 )
 
 foo(
-  <<RUBY
+  <<RUBY,
 
 RUBY
 )

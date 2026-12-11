@@ -3,14 +3,14 @@
   b
 }
 
--> (x) {
+->(x) {
   puts(x)
   x + 1
 }
 
--> (p) {
+->(p) {
   p.id
-  {kpis: {}, daily_summary: []}
+  { kpis: {}, daily_summary: [] }
 }
 
 x = -> {

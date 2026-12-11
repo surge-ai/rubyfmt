@@ -11,5 +11,5 @@
     # limiters outside of them. They can (and should) still provide
     # their own flag in `flags.yaml` as for any other type of flag.
     name_arts[0]
-  end
+  end,
 ]

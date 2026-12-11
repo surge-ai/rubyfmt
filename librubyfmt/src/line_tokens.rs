@@ -275,7 +275,12 @@ pub enum AbstractLineToken<'src> {
     ConcreteLineToken(ConcreteLineToken<'src>),
     CollapsingNewLine(Option<Vec<HeredocString<'src>>>),
     SoftNewline(Option<Vec<HeredocString<'src>>>),
-    SoftIndent { depth: u32 },
+    SoftIndent {
+        depth: u32,
+    },
+    /// A trailing comma that only appears when the enclosing list is laid out
+    /// across multiple lines. Single-line output omits it entirely.
+    SoftTrailingComma,
     BreakableEntry(BreakableEntry<'src>),
     BreakableCallChainEntry(BreakableCallChainEntry<'src>),
     ConditionalLayoutEntry(ConditionalLayoutEntry<'src>),
@@ -297,6 +302,7 @@ impl<'src> AbstractLineToken<'src> {
                 Self::write_heredocs(heredoc_strings, out);
             }
             Self::SoftIndent { .. } => {}
+            Self::SoftTrailingComma => {}
             Self::ConcreteLineToken(clt) => {
                 out.push(ConcreteLineTokenAndTargets::ConcreteLineToken(clt));
             }
@@ -325,6 +331,11 @@ impl<'src> AbstractLineToken<'src> {
             Self::SoftIndent { depth } => {
                 out.push(ConcreteLineTokenAndTargets::ConcreteLineToken(
                     ConcreteLineToken::Indent { depth },
+                ));
+            }
+            Self::SoftTrailingComma => {
+                out.push(ConcreteLineTokenAndTargets::ConcreteLineToken(
+                    ConcreteLineToken::Comma,
                 ));
             }
             Self::ConcreteLineToken(clt) => {
@@ -410,6 +421,7 @@ impl<'src> AbstractLineToken<'src> {
                 }
             }
             Self::SoftIndent { .. } => 0,
+            Self::SoftTrailingComma => 0,
             Self::ConcreteLineToken(clt) => clt.len(),
             Self::BreakableEntry(be) => be.single_line_len(),
             Self::BreakableCallChainEntry(bcce) => bcce.single_line_len(),

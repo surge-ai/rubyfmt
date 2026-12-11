@@ -19,8 +19,8 @@ scope(
     group("shops.id")
       .joins(
         "LEFT JOIN foos ON foos.bar_id
-= bars.id"
+= bars.id",
       )
       .select("foos.*, COUNT(bars.id) count")
-  }
+  },
 )

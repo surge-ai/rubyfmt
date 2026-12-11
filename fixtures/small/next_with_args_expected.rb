@@ -2,10 +2,10 @@
   next 1
   next Foo.new(
     a,
-    b
+    b,
   )
   next (Foo.new(
     a,
-    b
+    b,
   ))
 end

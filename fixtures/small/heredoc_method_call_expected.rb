@@ -1,7 +1,7 @@
 class William::Carlos::Williams
   landscape_with_the_fall_of_icarus = T.let(
     new(
-      <<~LANDSCAPE
+      <<~LANDSCAPE,
         According to Brueghel
         when Icarus fell
         it was spring
@@ -27,7 +27,7 @@ class William::Carlos::Williams
         Icarus drowning
       LANDSCAPE
     ),
-    Williams
+    Williams,
   )
 end
 

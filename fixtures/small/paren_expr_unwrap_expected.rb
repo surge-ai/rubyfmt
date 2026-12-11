@@ -18,7 +18,7 @@ foo(bar.baz)
 
 # Array and hash literals
 foo([1, 2, 3])
-foo({a: 1})
+foo({ a: 1 })
 
 # Arithmetic expressions (these bind tighter than method args)
 foo(a + b)

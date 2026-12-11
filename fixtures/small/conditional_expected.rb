@@ -9,7 +9,7 @@ def foo
 end
 
 if it_isnt_dangerous(
-    i_promise: true
+    i_promise: true,
   )
   do_stuff!
 end

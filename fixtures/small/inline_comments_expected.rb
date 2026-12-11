@@ -21,6 +21,6 @@ module MathsAndPhysics
     b,
 
     # foreign language
-    c
+    c,
   ]
 end

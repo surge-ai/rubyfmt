@@ -5,7 +5,7 @@
         .present?
       team[:descendant_members].map { |v| self.trim_person }
     end
-  )
+  ),
 }
 
 # Similar case with unless
@@ -15,7 +15,7 @@
         .empty?
       collection[:items].select { |item| item.valid? && item.active? }
     end
-  )
+  ),
 }
 
 # Already block form should stay the same

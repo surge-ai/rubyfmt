@@ -1,3 +1,3 @@
 a(
-  kwarg: bees
+  kwarg: bees,
 )

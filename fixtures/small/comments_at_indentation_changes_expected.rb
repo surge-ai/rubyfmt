@@ -11,7 +11,7 @@ end
 Test::FakeData.make_name_and_id(
   person: person,
   status: ActionStatus::Match,
-  created: now + 5
+  created: now + 5,
 )
 
 RELATIVE_EXCLUDES.any? { |str| things.include?(str) } ||
