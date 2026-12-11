@@ -64,6 +64,8 @@ pub enum FormatError {
 pub struct FormatOptions {
     /// Put a trailing comma after the last element of a multi-line list.
     pub trailing_commas: bool,
+    /// Put spaces inside single-line hash braces: `{ a: 1 }`.
+    pub spaced_hash_braces: bool,
 }
 
 pub fn format_buffer(buf: &[u8]) -> Result<Vec<u8>, RichFormatError> {

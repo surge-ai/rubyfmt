@@ -265,11 +265,21 @@ impl<'src> ParserState<'src> {
         self.start_of_line.pop();
     }
 
+    /// Applies the style options to a delimiter before it is used.
+    fn style_delims(&self, delims: BreakableDelims) -> BreakableDelims {
+        if self.options.spaced_hash_braces {
+            delims.with_spaced_hash()
+        } else {
+            delims
+        }
+    }
+
     pub(crate) fn breakable_of<F>(&mut self, delims: BreakableDelims, f: F)
     where
         F: FnOnce(&mut ParserState<'src>),
     {
         self.shift_comments();
+        let delims = self.style_delims(delims);
         let mut be = BreakableEntry::new(delims, &self.formatting_context);
         be.push_line_number(self.current_orig_line_number);
         self.breakable_entry_stack
@@ -307,6 +317,7 @@ impl<'src> ParserState<'src> {
         F: FnOnce(&mut ParserState<'src>),
     {
         self.shift_comments();
+        let delims = self.style_delims(delims);
         let mut be = BreakableEntry::new(delims, &self.formatting_context);
         be.push_line_number(self.current_orig_line_number);
         self.breakable_entry_stack

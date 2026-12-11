@@ -138,3 +138,21 @@ fn trailing_commas_output_is_idempotent() {
         TRAILING_COMMAS_OUTPUT
     );
 }
+
+const SPACED_HASH_INPUT: &str = "e = {a: 1}\nf = {}\ncase h\nin {name: n}\n  1\nend\n";
+
+#[test]
+fn spaced_hash_braces_are_added_with_the_flag() {
+    assert_eq!(
+        format_stdin(&["--spaced-hash-braces"], SPACED_HASH_INPUT),
+        "e = { a: 1 }\nf = {}\ncase h\nin { name: n }\n  1\nend\n"
+    );
+}
+
+#[test]
+fn spaced_hash_braces_are_off_by_default() {
+    assert_eq!(
+        format_stdin(&[], SPACED_HASH_INPUT),
+        "e = {a: 1}\nf = {}\ncase h\nin {name: n}\n  1\nend\n"
+    );
+}
